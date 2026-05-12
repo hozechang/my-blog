@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人博客</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #fff;
+    --text: #1a1a2e;
+    --text2: #555;
+    --accent: #2563eb;
+    --accent2: #3b82f6;
+    --border: #e5e7eb;
+    --tag-bg: #eff6ff;
+    --nav-bg: rgba(255,255,255,.85);
+    --shadow: 0 1px 3px rgba(0,0,0,.08);
+    --radius: 12px;
+  }
+  .dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --accent: #60a5fa;
+    --accent2: #3b82f6;
+    --border: #334155;
+    --tag-bg: #1e3a5f;
+    --nav-bg: rgba(15,23,42,.88);
+    --shadow: 0 1px 3px rgba(0,0,0,.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.75;
+    transition: background .3s, color .3s;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent2); }
+
+  /* Nav */
+  nav {
+    position: sticky; top:0; z-index: 100;
+    background: var(--nav-bg); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  nav .logo { font-size:1.2rem; font-weight:700; color:var(--text); }
+  nav .links { display:flex; gap:24px; align-items:center; }
+  nav .links a { color:var(--text2); font-size:.9rem; transition:color .2s; }
+  nav .links a:hover { color:var(--accent); }
+  .theme-btn {
+    background: none; border:1px solid var(--border); border-radius:8px;
+    color:var(--text); cursor:pointer; padding:6px 10px; font-size:.85rem;
+    transition: all .2s;
+  }
+  .theme-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .menu-btn { display:none; background:none; border:none; color:var(--text); font-size:1.5rem; cursor:pointer; }
+
+  /* Sections */
+  section { padding: 80px 24px; max-width: 860px; margin: 0 auto; }
+  .section-title {
+    font-size:1.75rem; font-weight:700; margin-bottom:48px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .section-title::before {
+    content:''; width:4px; height:28px; background:var(--accent); border-radius:2px;
+  }
+
+  /* Hero */
+  .hero { text-align:center; padding:100px 24px 80px; }
+  .hero .avatar {
+    width:100px; height:100px; border-radius:50%; background: linear-gradient(135deg,var(--accent),#7c3aed);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 28px; font-size:2.4rem; color:#fff; font-weight:700;
+  }
+  .hero h1 { font-size:2.6rem; font-weight:800; margin-bottom:12px; letter-spacing:-.5px; }
+  .hero .subtitle { color:var(--text2); font-size:1.1rem; margin-bottom:32px; }
+  .hero .badges { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .hero .badge {
+    background:var(--tag-bg); color:var(--accent); padding:6px 16px;
+    border-radius:20px; font-size:.85rem; font-weight:500;
+  }
+
+  /* About */
+  .about-content { display:flex; gap:48px; align-items:flex-start; }
+  .about-text { flex:1; }
+  .about-text p { color:var(--text2); margin-bottom:16px; font-size:1rem; }
+  .skill-tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .skill-tags span {
+    background:var(--tag-bg); color:var(--accent); padding:4px 14px;
+    border-radius:16px; font-size:.82rem; font-weight:500;
+  }
+
+  /* Blog */
+  .blog-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+  .blog-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:28px; transition:transform .2s,box-shadow .2s; cursor:pointer;
+  }
+  .blog-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.1); }
+  .blog-card .date { font-size:.8rem; color:var(--text2); margin-bottom:8px; }
+  .blog-card h3 { font-size:1.15rem; margin-bottom:10px; line-height:1.5; }
+  .blog-card .desc { font-size:.9rem; color:var(--text2); line-height:1.6; }
+  .blog-card .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; }
+  .blog-card .tags span {
+    font-size:.75rem; background:var(--tag-bg); color:var(--accent);
+    padding:2px 10px; border-radius:12px;
+  }
+
+  /* Projects */
+  .project-list { display:flex; flex-direction:column; gap:16px; }
+  .project-item {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:24px 28px; display:flex; align-items:center; gap:20px;
+    transition:transform .2s;
+  }
+  .project-item:hover { transform:translateX(4px); }
+  .project-icon { font-size:2rem; min-width:48px; text-align:center; }
+  .project-info h3 { font-size:1.05rem; margin-bottom:4px; }
+  .project-info p { font-size:.88rem; color:var(--text2); }
+
+  /* Contact */
+  .contact-links { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
+  .contact-link {
+    display:flex; align-items:center; gap:8px; padding:14px 24px;
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    color:var(--text); font-size:.95rem; transition:all .2s;
+  }
+  .contact-link:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); box-shadow:var(--shadow); }
+  .contact-icon { font-size:1.3rem; }
+
+  /* Footer */
+  footer { text-align:center; padding:32px 24px; color:var(--text2); font-size:.85rem; border-top:1px solid var(--border); }
+
+  /* Modal */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200; justify-content:center; align-items:center; padding:24px; }
+  .modal-overlay.active { display:flex; }
+  .modal {
+    background:var(--card); border-radius:var(--radius); padding:40px;
+    max-width:700px; width:100%; max-height:85vh; overflow-y:auto;
+    position:relative;
+  }
+  .modal-close {
+    position:absolute; top:16px; right:20px;
+    background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text2);
+  }
+  .modal h2 { margin-bottom:20px; font-size:1.5rem; }
+  .modal .meta { color:var(--text2); font-size:.85rem; margin-bottom:20px; }
+  .modal .body { line-height:1.9; color:var(--text2); }
+  .modal .body h3 { color:var(--text); font-size:1.1rem; margin:24px 0 12px; }
+  .modal .body ul { padding-left:20px; }
+  .modal .body li { margin-bottom:8px; }
+
+  /* Mobile */
+  @media(max-width:768px) {
+    .hero h1 { font-size:1.8rem; }
+    .hero .badges { gap:8px; }
+    .about-content { flex-direction:column; }
+    .blog-grid { grid-template-columns:1fr; }
+    nav .links { display:none; }
+    .menu-btn { display:block; }
+    nav .links.open {
+      display:flex; flex-direction:column; position:absolute; top:56px; left:0; right:0;
+      background:var(--card); padding:16px 24px; gap:14px; border-bottom:1px solid var(--border);
+    }
+    section { padding:56px 16px; }
+  }
+
+  /* Print */
+  @media print {
+    nav,footer,.theme-btn,.menu-btn { display:none; }
+    section { padding:20px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Home</a>
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="菜单">&#9776;</button>
+  <div class="links" id="navLinks">
+    <a href="#about">关于</a>
+    <a href="#blog">博客</a>
+    <a href="#projects">项目</a>
+    <a href="#contact">联系</a>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">暗黑</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="avatar">L</div>
+  <h1>Hi，我是 Lenovo</h1>
+  <p class="subtitle">软件工程师 · 热爱技术与开源 · 记录学习与思考</p>
+  <div class="badges">
+    <span class="badge">Python</span>
+    <span class="badge">机器学习</span>
+    <span class="badge">全栈开发</span>
+    <span class="badge">开源爱好者</span>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <h2 class="section-title">关于我</h2>
+  <div class="about-content">
+    <div class="about-text">
+      <p>一名热爱技术的软件工程师，目前专注于人工智能与全栈开发领域。相信技术的力量可以改变世界，持续探索前沿技术与工程实践的结合。</p>
+      <p>研究方向包括深度学习、自然语言处理和大模型应用。业余时间喜欢写技术博客、参与开源项目，并持续学习新知识。</p>
+      <p>欢迎交流技术、分享想法，共同进步。</p>
+      <div class="skill-tags">
+        <span>Python</span><span>PyTorch</span><span>TensorFlow</span>
+        <span>React</span><span>Node.js</span><span>TypeScript</span>
+        <span>Docker</span><span>Linux</span><span>Git</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Blog -->
+<section id="blog">
+  <h2 class="section-title">博客文章</h2>
+  <div class="blog-grid" id="blogGrid"></div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <h2 class="section-title">项目作品</h2>
+  <div class="project-list">
+    <div class="project-item">
+      <div class="project-icon">&#x1f4dd;</div>
+      <div class="project-info">
+        <h3>自然辩证法考试资料生成器</h3>
+        <p>基于课堂照片OCR识别，自动整理成结构化考试复习笔记，支持打印和在线浏览</p>
+      </div>
+    </div>
+    <div class="project-item">
+      <div class="project-icon">&#x1f916;</div>
+      <div class="project-info">
+        <h3>深度学习实验框架</h3>
+        <p>基于PyTorch的模块化深度学习实验框架，支持快速搭建和对比实验</p>
+      </div>
+    </div>
+    <div class="project-item">
+      <div class="project-icon">&#x1f310;</div>
+      <div class="project-info">
+        <h3>个人博客网站</h3>
+        <p>极简风格的个人博客，支持暗黑模式，纯静态部署，即开即用</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <h2 class="section-title">联系方式</h2>
+  <div class="contact-links">
+    <a class="contact-link" href="https://github.com" target="_blank" rel="noopener">
+      <span class="contact-icon">&#x1f4bb;</span> GitHub
+    </a>
+    <a class="contact-link" href="mailto:example@email.com">
+      <span class="contact-icon">&#x2709;</span> Email
+    </a>
+    <a class="contact-link" href="#" target="_blank" rel="noopener">
+      <span class="contact-icon">&#x1f4ac;</span> 微信
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 个人博客 · Built with &hearts;</p>
+</footer>
+
+<!-- Blog Post Modal -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// Blog posts data
+const posts = [
+  { id:1, date:"2026-05-12", title:"自然辩证法考试复习笔记", desc:"整理自课堂照片，涵盖辩证唯物主义自然观、科技与社会、中国领导人科技思想等核心考点。", tags:["学习","考试","哲学"], content:`<p>本笔记根据课堂拍摄的13张PPT照片整理而成，覆盖<strong>自然辩证法概论</strong>课程的核心考点。</p><h3>主要内容</h3><ul><li>辩证唯物主义自然观的基本内容及当代意义</li><li>人与自然的辩证关系及和谐共生路径</li><li>科学与技术的区别与联系</li><li>技术创新的三种模式（原始创新、集成创新、引进消化吸收再创新）</li><li>"小科学"与"大科学"时代对比</li><li>科学技术社会建制化的历史进程</li><li>习近平科技创新观（16字方针+人才第一资源）</li><li>技术伦理与工程责任</li></ul><h3>考试形式</h3><p>开卷考试，可携带纸质资料入场。建议提前打印复习笔记，考试时按模块快速定位题目。</p>` },
+  { id:2, date:"2026-05-01", title:"PyTorch 深度学习入门指南", desc:"从零开始的PyTorch实战教程，涵盖张量操作、自动求导、模型构建、训练流程和GPU加速。", tags:["深度学习","PyTorch","Python"], content:`<p>PyTorch是目前最流行的深度学习框架之一，由Facebook AI Research团队开发。</p><h3>核心概念</h3><ul><li><strong>张量（Tensor）</strong>：PyTorch中的基本数据结构，类似于NumPy的ndarray，但可以在GPU上运算</li><li><strong>自动求导（Autograd）</strong>：自动计算梯度，简化反向传播实现</li><li><strong>nn.Module</strong>：神经网络层的基类，所有模型都继承它</li><li><strong>DataLoader</strong>：高效的数据加载器，支持批处理和并行加载</li></ul><h3>快速上手</h3><p>安装：<code>pip install torch torchvision</code></p><p>一个简单的训练循环通常包括：前向传播 → 计算损失 → 反向传播 → 优化器更新参数。</p>` },
+  { id:3, date:"2026-04-18", title:"如何搭建个人博客网站", desc:"从零到一，使用纯HTML/CSS/JS搭建一个现代简约风格的个人博客，支持暗黑模式，免费部署。", tags:["前端","教程","部署"], content:`<p>搭建个人博客是每个开发者的必经之路。本文介绍用纯HTML/CSS/JS搭建一个现代简约风格的博客。</p><h3>技术选型</h3><ul><li><strong>纯静态方案</strong>：单HTML文件包含CSS和JS，无需构建工具</li><li><strong>暗黑模式</strong>：CSS变量切换主题</li><li><strong>响应式设计</strong>：移动端和桌面端完美适配</li></ul><h3>免费部署</h3><p>推荐使用<strong>Vercel</strong>或<strong>GitHub Pages</strong>：</p><ul><li>Vercel：导入GitHub仓库，自动构建部署，免费SSL证书</li><li>GitHub Pages：推送代码到gh-pages分支即可</li></ul><p>部署完成后即可通过公开URL访问你的博客。</p>` },
+  { id:4, date:"2026-03-25", title:"Git 常用命令速查", desc:"工作中最常用的Git命令大全，涵盖分支管理、合并、回退、远程操作等高频场景。", tags:["Git","工具","效率"], content:`<h3>基础操作</h3><ul><li><code>git init</code> — 初始化仓库</li><li><code>git clone &lt;url&gt;</code> — 克隆仓库</li><li><code>git status</code> — 查看状态</li><li><code>git add .</code> — 暂存所有修改</li><li><code>git commit -m "msg"</code> — 提交</li></ul><h3>分支管理</h3><ul><li><code>git branch</code> — 查看分支</li><li><code>git checkout -b &lt;name&gt;</code> — 创建并切换分支</li><li><code>git merge &lt;branch&gt;</code> — 合并分支</li><li><code>git rebase &lt;branch&gt;</code> — 变基</li></ul><h3>回退操作</h3><ul><li><code>git reset --soft HEAD~1</code> — 撤销提交保留修改</li><li><code>git reset --hard HEAD~1</code> — 彻底撤销</li><li><code>git revert &lt;commit&gt;</code> — 安全回退</li></ul>` },
+  { id:5, date:"2026-03-10", title:"Linux 常用命令整理", desc:"服务器运维必备的Linux命令笔记，文件操作、进程管理、权限配置等高频命令速查。", tags:["Linux","运维","工具"], content:`<h3>文件操作</h3><ul><li><code>ls -la</code> — 列出目录详情</li><li><code>find . -name "*.py"</code> — 查找文件</li><li><code>grep -r "keyword" .</code> — 递归搜索</li><li><code>tar -czf file.tar.gz dir/</code> — 压缩</li></ul><h3>进程管理</h3><ul><li><code>ps aux</code> — 查看所有进程</li><li><code>top</code> / <code>htop</code> — 实时监控</li><li><code>kill -9 PID</code> — 终止进程</li></ul><h3>权限管理</h3><ul><li><code>chmod 755 file</code> — 修改权限</li><li><code>chown user:group file</code> — 修改所有者</li></ul>` },
+  { id:6, date:"2026-02-20", title:"Docker 容器化入门", desc:"Docker基础概念与实战，从镜像构建到容器编排，让你的应用一键部署、环境一致。", tags:["Docker","DevOps","部署"], content:`<p>Docker是一种轻量级的容器化技术，让应用及其依赖打包在一起，实现"一次构建，到处运行"。</p><h3>核心概念</h3><ul><li><strong>镜像（Image）</strong>：应用的静态模板</li><li><strong>容器（Container）</strong>：镜像的运行实例</li><li><strong>Dockerfile</strong>：定义镜像构建步骤</li><li><strong>Docker Compose</strong>：多容器编排工具</li></ul><h3>常用命令</h3><ul><li><code>docker build -t name .</code></li><li><code>docker run -d -p 8080:80 name</code></li><li><code>docker-compose up -d</code></li></ul>` }
+];
+
+// Render blog cards
+function renderBlog() {
+  const grid = document.getElementById('blogGrid');
+  grid.innerHTML = posts.map(p => `
+    <div class="blog-card" onclick="openPost(${p.id})">
+      <div class="date">${p.date}</div>
+      <h3>${p.title}</h3>
+      <p class="desc">${p.desc}</p>
+      <div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+// Open blog post modal
+function openPost(id) {
+  const post = posts.find(p=>p.id===id);
+  if(!post) return;
+  document.getElementById('modalContent').innerHTML = `
+    <h2>${post.title}</h2>
+    <div class="meta">${post.date} &middot; ${post.tags.map(t=>t).join(' / ')}</div>
+    <div class="body">${post.content}</div>
+  `;
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+// Close modal
+function closeModal(e) {
+  if(e && e.target !== document.getElementById('modal')) return;
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// Theme toggle
+function toggleTheme() {
+  document.documentElement.classList.toggle('dark');
+  const btn = document.getElementById('themeBtn');
+  const isDark = document.documentElement.classList.contains('dark');
+  btn.textContent = isDark ? '明亮' : '暗黑';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+
+// Load saved theme
+(function(){
+  if(localStorage.getItem('theme')==='dark' ||
+    (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme:dark)').matches)){
+    document.documentElement.classList.add('dark');
+    document.getElementById('themeBtn').textContent = '明亮';
+  }
+})();
+
+// Mobile menu
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// Init
+renderBlog();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('modal').classList.remove('active');document.body.style.overflow='';}});
+</script>
+</body>
+</html>
