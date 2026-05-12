@@ -46,12 +46,12 @@ def create_github_repo(token):
         sys.exit(1)
 
 
-def git_push():
+def git_push(token):
     """推送代码到 GitHub"""
     os.chdir(WEBSITE_DIR)
 
-    # 配置远程仓库
-    remote_url = f"https://github.com/{USERNAME}/{REPO_NAME}.git"
+    # 配置远程仓库（token 嵌入 URL 认证）
+    remote_url = f"https://{USERNAME}:{token}@github.com/{USERNAME}/{REPO_NAME}.git"
 
     # 检查是否已有 remote
     result = subprocess.run(["git", "remote", "get-url", "origin"],
@@ -131,7 +131,7 @@ def main():
     create_github_repo(token)
 
     print("\n2/3 推送代码...")
-    git_push()
+    git_push(token)
 
     print("\n3/3 启用 GitHub Pages...")
     enable_github_pages(token)
